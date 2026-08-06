@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "git-cl-stack"
+version = "0.1.0"
+description = "Manage Chromium Gerrit CL stacks as local Git branch chains"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [
+  {name = "Helmut Januschka"},
+]
+keywords = ["chromium", "depot-tools", "gerrit", "git"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Version Control :: Git",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/hjanuschka/cl-stack"
+Repository = "https://github.com/hjanuschka/cl-stack"
+Issues = "https://github.com/hjanuschka/cl-stack/issues"
+
+[project.scripts]
+git-cl-stack = "cl_stack.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cl_stack*"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
