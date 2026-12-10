@@ -199,7 +199,7 @@ def _gerrit_host() -> str:
     configured = _git(
         "config", "--get", "gerrit.host", check=False, capture=True
     ).stdout.strip()
-    if configured and configured.lower() != "false":
+    if configured and configured.lower() not in ("true", "false"):
         if "." not in configured:
             return f"{configured}.googlesource.com"
         return configured
@@ -467,6 +467,25 @@ def _command_checkout(args: Sequence[str]) -> int:
         patch = _run(["git", "cl", "patch", "--force", change_url], check=False)
         if patch.returncode:
             return patch.returncode
+        # `git cl patch --force` does `git reset --hard FETCH_HEAD`, so HEAD
+        # now points at the Gerrit commit with its original parent chain.
+        # If that parent differs from the planned upstream (e.g. the local
+        # repo has a different history after a Chromium repo rewrite), the
+        # branch is detached from the stack. Replay the CL commit onto
+        # upstream so each branch is "<upstream> + CL commit".
+        cl_sha = _git_output("rev-parse", "HEAD").strip()
+        upstream_sha = _git_output("rev-parse", upstream).strip()
+        parent = _run(
+            ["git", "rev-parse", "--verify", "HEAD^"], check=False
+        )
+        parent_sha = parent.stdout.strip() if parent.returncode == 0 else ""
+        if parent_sha != upstream_sha:
+            print(
+                f"CL {change_number}: Gerrit parent {parent_sha[:12] or '<root>'} "
+                f"!= {upstream} {upstream_sha[:12]}, cherry-picking onto {upstream}"
+            )
+            _git("reset", "--hard", upstream)
+            _git("cherry-pick", cl_sha)
         _git("branch", "--set-upstream-to", upstream, branch)
 
     if plan:
