@@ -476,7 +476,10 @@ def _command_checkout(args: Sequence[str]) -> int:
         cl_sha = _git_output("rev-parse", "HEAD").strip()
         upstream_sha = _git_output("rev-parse", upstream).strip()
         parent = _run(
-            ["git", "rev-parse", "--verify", "HEAD^"], check=False
+            ["git", "rev-parse", "--verify", "HEAD^"],
+            check=False,
+            capture=True,
+            suppress_stderr=True,
         )
         parent_sha = parent.stdout.strip() if parent.returncode == 0 else ""
         if parent_sha != upstream_sha:
